@@ -10,6 +10,17 @@ class ApiService {
   static ApiService get instance => _instance ??= ApiService._();
   ApiService._();
 
+  // Вспомогательный метод для безопасного парсинга JSON
+  dynamic _safeDecode(String body) {
+    try {
+      return json.decode(body);
+    } catch (e) {
+      print('❌ [ApiService] Ошибка парсинга JSON: $e');
+      print('❌ [ApiService] Тело ответа: $body');
+      return null;
+    }
+  }
+
   // Регистрация нового водителя
   Future<Map<String, dynamic>> registerDriver(Map<String, dynamic> userData) async {
     try {
@@ -18,30 +29,26 @@ class ApiService {
         final String originalPhone = userData['user']['phoneNumber'];
         final String normalizedPhone = PhoneUtils.normalizePhoneNumber(originalPhone);
         userData['user']['phoneNumber'] = normalizedPhone;
-        print('📝 Registration - Original phone: $originalPhone');
-        print('📝 Registration - Normalized phone: $normalizedPhone');
       }
-      
-      print('Sending registration data: $userData');
       
       final response = await http.post(
         Uri.parse(ApiConfig.getEndpointUrl('driver_register')),
         headers: ApiConfig.defaultHeaders,
         body: json.encode(userData),
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
-      print('Registration response status: ${response.statusCode}');
-      print('Registration response body: ${response.body}');
+      final decodedData = _safeDecode(response.body);
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
           'success': true,
-          'data': json.decode(response.body),
+          'data': decodedData ?? {},
         };
       } else {
         return {
           'success': false,
-          'error': 'Ошибка регистрации: ${response.statusCode}',
+          'error': 'Ошибка сервера (${response.statusCode})',
+          'message': decodedData is Map ? (decodedData['detail'] ?? decodedData['message'] ?? decodedData['error']) : null,
           'details': response.body,
         };
       }
@@ -49,7 +56,8 @@ class ApiService {
       print('Registration error: $e');
       return {
         'success': false,
-        'error': 'Ошибка сети: $e',
+        'error': 'Проблема с подключением. Проверьте интернет.',
+        'details': e.toString(),
       };
     }
   }
@@ -79,7 +87,7 @@ class ApiService {
           Uri.parse('${ApiConfig.baseUrl}$endpoint'),
           headers: ApiConfig.defaultHeaders,
           body: json.encode(params),
-        );
+        ).timeout(ApiConfig.connectionTimeout);
 
         print('🔑 Login [$endpoint] status: ${response.statusCode}');
         print('🔑 Login [$endpoint] body: ${response.body}');
@@ -149,7 +157,7 @@ class ApiService {
         Uri.parse(ApiConfig.getEndpointUrl('sms_send')),
         headers: ApiConfig.defaultHeaders,
         body: json.encode({'phoneNumber': normalizedPhone}),
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('📱 [ApiService] SMS response status: ${response.statusCode}');
       print('📱 [ApiService] SMS response body: ${response.body}');
@@ -188,25 +196,23 @@ class ApiService {
   // Получить список таксопарков
   Future<Map<String, dynamic>> getParks() async {
     try {
-      print('Fetching parks list');
-      
       final response = await http.get(
         Uri.parse(ApiConfig.getEndpointUrl('taxiparks')),
         headers: ApiConfig.defaultHeaders,
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
-      print('Parks response status: ${response.statusCode}');
-      print('Parks response body: ${response.body}');
+      final decodedData = _safeDecode(response.body);
 
       if (response.statusCode == 200) {
         return {
           'success': true,
-          'data': json.decode(response.body),
+          'data': decodedData ?? {},
         };
       } else {
         return {
           'success': false,
-          'error': 'Ошибка загрузки парков: ${response.statusCode}',
+          'error': 'Ошибка загрузки парков (${response.statusCode})',
+          'message': decodedData is Map ? (decodedData['detail'] ?? decodedData['message'] ?? decodedData['error']) : null,
           'details': response.body,
         };
       }
@@ -214,7 +220,8 @@ class ApiService {
       print('Parks fetch error: $e');
       return {
         'success': false,
-        'error': 'Ошибка сети: $e',
+        'error': 'Проблема с подключением к серверу',
+        'details': e.toString(),
       };
     }
   }
@@ -230,7 +237,7 @@ class ApiService {
       final response = await http.get(
         Uri.parse('${ApiConfig.getEndpointUrl('sms_status')}?phoneNumber=$normalizedPhone'),
         headers: ApiConfig.defaultHeaders,
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('SMS Status response status: ${response.statusCode}');
       print('SMS Status response body: ${response.body}');
@@ -328,25 +335,23 @@ class ApiService {
   // Получить список таксопарков (обновленные эндпоинты)
   Future<Map<String, dynamic>> getTaxiparks() async {
     try {
-      print('Fetching taxiparks list from new API');
-      
       final response = await http.get(
         Uri.parse(ApiConfig.getEndpointUrl('taxiparks')),
         headers: ApiConfig.defaultHeaders,
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
-      print('Taxiparks response status: ${response.statusCode}');
-      print('Taxiparks response body: ${response.body}');
+      final decodedData = _safeDecode(response.body);
 
       if (response.statusCode == 200) {
         return {
           'success': true,
-          'data': json.decode(response.body),
+          'data': decodedData ?? {},
         };
       } else {
         return {
           'success': false,
-          'error': 'Ошибка загрузки таксопарков: ${response.statusCode}',
+          'error': 'Ошибка загрузки таксопарков (${response.statusCode})',
+          'message': decodedData is Map ? (decodedData['detail'] ?? decodedData['message'] ?? decodedData['error']) : null,
           'details': response.body,
         };
       }
@@ -354,7 +359,8 @@ class ApiService {
       print('Taxiparks fetch error: $e');
       return {
         'success': false,
-        'error': 'Ошибка сети: $e',
+        'error': 'Ошибка сети',
+        'details': e.toString(),
       };
     }
   }

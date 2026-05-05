@@ -32,6 +32,12 @@ class ApiConfig {
     'photo_control_status': '/api/photo-control/status',
   };
   
+  // Получить WebSocket URL
+  static String get wsUrl {
+    final base = baseUrl.replaceFirst('https://', 'wss://').replaceFirst('http://', 'ws://');
+    return '$base/ws/orders/driver';
+  }
+  
   // Получить полный URL для эндпоинта
   static String getEndpointUrl(String endpoint) {
     final path = endpoints[endpoint];

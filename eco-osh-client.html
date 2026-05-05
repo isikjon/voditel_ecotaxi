@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="description"
+		content="ECO·OSH — мобильное приложение для пассажиров: заказ такси в Кыргызстане. MTT WAZIR.">
+	<meta name="keywords" content="такси, ош, кыргызстан, eco osh, заказ такси, приложение">
+	<title>ECO·OSH — приложение для пассажиров · MTT WAZIR</title>
+	<link href="assets/images/favicon.ico" rel="shortcut icon">
+	<link href="assets/plugins/bootstrap/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/plugins/magnific-popup/magnific-popup.min.css" rel="stylesheet">
+	<link href="assets/plugins/swiper/swiper-bundle.min.css" rel="stylesheet">
+	<link href="assets/css/theme.css" rel="stylesheet">
+	<link href="assets/plugins/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+	<link href="assets/plugins/fontawesome/css/all.css" rel="stylesheet">
+	<style>
+		:root {
+			--neon-cyan: #00e5ff;
+			--neon-magenta: #ff00aa;
+			--neon-purple: #8b5cf6;
+			--neon-blue: #3b82f6;
+		}
+
+		/* ── Animated Grid Background ── */
+		#grid-canvas {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			z-index: 0;
+			pointer-events: none;
+		}
+
+		body > *:not(#grid-canvas):not(#cursor-glow):not(.cursor-trail) {
+			position: relative;
+			z-index: 1;
+		}
+
+		/* ── Custom Neon Cursor ── */
+		#cursor {
+			display: none !important;
+		}
+
+		#cursor-glow {
+			position: fixed;
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			border: 1.5px solid var(--neon-cyan);
+			box-shadow:
+				0 0 12px rgba(0, 229, 255, 0.4),
+				inset 0 0 8px rgba(0, 229, 255, 0.15);
+			pointer-events: none;
+			z-index: 9999;
+			transition: width 0.25s, height 0.25s, border-color 0.3s, box-shadow 0.3s, opacity 0.2s;
+			transform: translate(-50%, -50%);
+			mix-blend-mode: screen;
+		}
+
+		#cursor-glow.cursor-hover {
+			width: 52px;
+			height: 52px;
+			border-color: var(--neon-magenta);
+			box-shadow:
+				0 0 24px rgba(255, 0, 170, 0.5),
+				inset 0 0 12px rgba(255, 0, 170, 0.2);
+		}
+
+		#cursor-dot {
+			position: fixed;
+			width: 5px;
+			height: 5px;
+			border-radius: 50%;
+			background: var(--neon-cyan);
+			box-shadow: 0 0 10px var(--neon-cyan);
+			pointer-events: none;
+			z-index: 9999;
+			transform: translate(-50%, -50%);
+			transition: background 0.3s, box-shadow 0.3s;
+		}
+
+		#cursor-glow.cursor-hover ~ #cursor-dot {
+			background: var(--neon-magenta);
+			box-shadow: 0 0 10px var(--neon-magenta);
+		}
+
+		.cursor-trail {
+			position: fixed;
+			border-radius: 50%;
+			pointer-events: none;
+			z-index: 9998;
+			mix-blend-mode: screen;
+		}
+
+		/* ── App Page Specific ── */
+		.app-hero {
+			padding: 140px 0 80px;
+		}
+
+		.app-logo {
+			width: 96px;
+			height: 96px;
+			border-radius: 22px;
+			object-fit: cover;
+			box-shadow: 0 0 40px rgba(255, 255, 255, 0.08);
+			background-color: #fff;
+		}
+
+		.app-name {
+			font-size: 2.4rem;
+			font-weight: 700;
+			letter-spacing: -0.5px;
+			margin-bottom: 6px;
+		}
+
+		.app-developer {
+			font-size: 0.85rem;
+			color: rgba(255, 255, 255, 0.4);
+			letter-spacing: 2px;
+			text-transform: uppercase;
+		}
+
+		.app-short-desc {
+			font-size: 1.05rem;
+			color: rgba(255, 255, 255, 0.6);
+			margin-top: 10px;
+			max-width: 480px;
+		}
+
+		.app-meta-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 28px;
+			margin-top: 28px;
+			padding-top: 24px;
+			border-top: 1px solid rgba(255, 255, 255, 0.06);
+		}
+
+		.app-meta-item {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.app-meta-label {
+			font-size: 0.72rem;
+			color: rgba(255, 255, 255, 0.3);
+			letter-spacing: 1.5px;
+			text-transform: uppercase;
+			margin-bottom: 4px;
+		}
+
+		.app-meta-value {
+			font-size: 0.92rem;
+			color: rgba(255, 255, 255, 0.75);
+			font-weight: 500;
+		}
+
+		/* ── Download button with neon glow ── */
+		.btn-download {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			background: #fff;
+			color: #000;
+			font-weight: 600;
+			font-size: 0.9rem;
+			letter-spacing: 0.5px;
+			padding: 13px 28px;
+			border-radius: 4px;
+			text-decoration: none;
+			transition: all 0.3s;
+		}
+
+		.btn-download:hover {
+			background: var(--neon-cyan);
+			color: #000;
+			transform: translateY(-2px);
+			box-shadow: 0 0 30px rgba(0, 229, 255, 0.4), 0 0 60px rgba(0, 229, 255, 0.15);
+		}
+
+		.btn-download i {
+			font-size: 1.15rem;
+		}
+
+		.btn-download-outline {
+			background: transparent;
+			color: rgba(255, 255, 255, 0.7);
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			padding: 12px 24px;
+			border-radius: 4px;
+			font-size: 0.88rem;
+			letter-spacing: 0.5px;
+			text-decoration: none;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			transition: all 0.3s;
+		}
+
+		.btn-download-outline:hover {
+			border-color: var(--neon-purple);
+			color: #fff;
+			transform: translateY(-2px);
+			box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+		}
+
+		/* ── Screenshots with neon border glow ── */
+		.screenshots-section {
+			padding: 70px 0;
+		}
+
+		.section-label {
+			font-size: 0.72rem;
+			letter-spacing: 3px;
+			text-transform: uppercase;
+			color: rgba(255, 255, 255, 0.3);
+			margin-bottom: 16px;
+		}
+
+		.screenshots-track {
+			display: flex;
+			gap: 16px;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			-webkit-overflow-scrolling: touch;
+			padding-bottom: 16px;
+			scrollbar-width: none;
+		}
+
+		.screenshots-track::-webkit-scrollbar {
+			display: none;
+		}
+
+		.screenshot-item {
+			flex: 0 0 auto;
+			scroll-snap-align: start;
+			width: 240px;
+			border-radius: 18px;
+			overflow: hidden;
+			border: 1px solid rgba(255, 255, 255, 0.07);
+			transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		.screenshot-item:hover {
+			transform: translateY(-8px) scale(1.03);
+			border-color: rgba(0, 229, 255, 0.3);
+			box-shadow:
+				0 24px 60px rgba(0, 0, 0, 0.5),
+				0 0 40px rgba(0, 229, 255, 0.12),
+				0 0 80px rgba(139, 92, 246, 0.06);
+		}
+
+		.screenshot-item img {
+			width: 100%;
+			height: auto;
+			display: block;
+		}
+
+		/* ── Description ── */
+		.description-section {
+			padding: 70px 0;
+			border-top: 1px solid rgba(255, 255, 255, 0.06);
+		}
+
+		.desc-full {
+			font-size: 1rem;
+			line-height: 1.85;
+			color: rgba(255, 255, 255, 0.65);
+			max-width: 680px;
+		}
+
+		/* ── Features grid with neon hover ── */
+		.features-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+			gap: 1px;
+			background: rgba(255, 255, 255, 0.04);
+			border-radius: 12px;
+			overflow: hidden;
+			margin-top: 48px;
+		}
+
+		.feature-item {
+			background: rgba(10, 10, 10, 0.8);
+			padding: 28px 24px;
+			transition: all 0.35s;
+			position: relative;
+		}
+
+		.feature-item::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 1px;
+			background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+			opacity: 0;
+			transition: opacity 0.35s;
+		}
+
+		.feature-item:hover {
+			background: rgba(20, 20, 20, 0.9);
+		}
+
+		.feature-item:hover::before {
+			opacity: 0.6;
+		}
+
+		.feature-item:hover .feature-icon {
+			color: var(--neon-cyan);
+			text-shadow: 0 0 16px rgba(0, 229, 255, 0.6);
+		}
+
+		.feature-icon {
+			font-size: 1.4rem;
+			color: rgba(255, 255, 255, 0.45);
+			margin-bottom: 14px;
+			transition: all 0.35s;
+		}
+
+		.feature-title {
+			font-size: 0.9rem;
+			font-weight: 600;
+			color: rgba(255, 255, 255, 0.85);
+			margin-bottom: 6px;
+			letter-spacing: 0.3px;
+		}
+
+		.feature-text {
+			font-size: 0.82rem;
+			color: rgba(255, 255, 255, 0.4);
+			line-height: 1.6;
+			margin: 0;
+		}
+
+		/* ── Divider with neon pulse ── */
+		.page-divider {
+			border: none;
+			height: 1px;
+			margin: 0;
+			background: linear-gradient(90deg,
+				transparent 0%,
+				rgba(0, 229, 255, 0.15) 20%,
+				rgba(139, 92, 246, 0.2) 50%,
+				rgba(255, 0, 170, 0.15) 80%,
+				transparent 100%);
+		}
+
+		/* ── Back link ── */
+		.back-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 0.82rem;
+			letter-spacing: 1.5px;
+			text-transform: uppercase;
+			color: rgba(255, 255, 255, 0.35);
+			text-decoration: none;
+			transition: all 0.25s;
+			margin-bottom: 48px;
+		}
+
+		.back-link:hover {
+			color: var(--neon-cyan);
+			text-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+		}
+
+		/* ── Badge with neon border ── */
+		.app-badge {
+			display: inline-block;
+			font-size: 0.68rem;
+			letter-spacing: 2px;
+			text-transform: uppercase;
+			color: rgba(0, 229, 255, 0.6);
+			border: 1px solid rgba(0, 229, 255, 0.2);
+			padding: 4px 10px;
+			border-radius: 3px;
+			margin-bottom: 20px;
+		}
+
+		.stars {
+			color: rgba(255, 200, 50, 0.7);
+			font-size: 0.82rem;
+			letter-spacing: 2px;
+		}
+
+		/* ── Hero phone mockup glow ── */
+		.hero-phone {
+			width: 220px;
+			border-radius: 22px;
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			box-shadow:
+				0 40px 80px rgba(0, 0, 0, 0.6),
+				0 0 60px rgba(0, 229, 255, 0.08),
+				0 0 120px rgba(139, 92, 246, 0.05);
+			animation: phoneFloat 6s ease-in-out infinite;
+		}
+
+		@keyframes phoneFloat {
+			0%, 100% { transform: translateY(0); }
+			50% { transform: translateY(-12px); }
+		}
+
+		.hero-app-logo {
+			width: 220px;
+			max-height: 260px;
+			object-fit: contain;
+			border-radius: 22px;
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			box-shadow:
+				0 40px 80px rgba(0, 0, 0, 0.6),
+				0 0 60px rgba(0, 229, 255, 0.08),
+				0 0 120px rgba(139, 92, 246, 0.05);
+			background: rgba(255, 255, 255, 0.03);
+			padding: 16px;
+			animation: phoneFloat 6s ease-in-out infinite;
+		}
+
+		/* ── CTA neon text glow ── */
+		.cta-section .display-3 .text-gradient {
+			text-shadow: 0 0 40px rgba(0, 229, 255, 0.15);
+		}
+
+		/* ── Responsive ── */
+		@media (max-width: 576px) {
+			.app-hero { padding: 110px 0 60px; }
+			.app-name { font-size: 1.8rem; }
+			.screenshot-item { width: 180px; }
+			.app-logo { width: 76px; height: 76px; border-radius: 18px; }
+			.hero-phone { width: 180px; }
+			.hero-app-logo { width: 180px; max-height: 220px; }
+		}
+	</style>
+</head>
+
+<body data-preloader="true">
+
+	<!-- Animated Grid Background -->
+	<canvas id="grid-canvas"></canvas>
+
+	<!-- Custom Neon Cursor -->
+	<div id="cursor-glow"></div>
+	<div id="cursor-dot"></div>
+
+	<!-- Header -->
+	<div class="header">
+		<div class="container-fluid">
+			<div class="header-wrapper">
+				<div class="header-logo">
+					<a href="index.html" style="text-decoration:none;">
+						<h2>MTT WAZIR</h2>
+					</a>
+				</div>
+				<div class="header-nav">
+					<a class="button button-sm button-dot" href="eco-osh-apk/client-app-release.apk" download>
+						<span data-text="Скачать APK">Скачать APK</span>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<main>
+
+		<!-- App Hero -->
+		<div class="app-hero">
+			<div class="container">
+				<a class="back-link" href="index.html">
+					<i class="bi bi-arrow-left"></i> MTT WAZIR
+				</a>
+				<div class="row g-5 align-items-center">
+					<div class="col-12 col-lg-7">
+						<span class="app-badge">Клиентское приложение · Android</span>
+						<div class="d-flex align-items-center gap-4 mb-4">
+							<img src="assets/images/eco-osh-logo.png" alt="ECO·OSH" class="app-logo" style="object-fit:contain;">
+							<div>
+								<div class="app-name">ECO·OSH</div>
+								<div class="app-developer">Для пассажиров · MTT WAZIR</div>
+								<div class="stars mt-1">★★★★★</div>
+							</div>
+						</div>
+						<p class="app-short-desc">Заказывайте поездку за пару касаний: адрес, водитель и статус заказа в одном приложении.</p>
+						<div class="app-meta-row mb-4">
+							<div class="app-meta-item">
+								<span class="app-meta-label">Платформа</span>
+								<span class="app-meta-value">Android</span>
+							</div>
+							<div class="app-meta-item">
+								<span class="app-meta-label">Регион</span>
+								<span class="app-meta-value">Кыргызстан</span>
+							</div>
+							<div class="app-meta-item">
+								<span class="app-meta-label">APK</span>
+								<span class="app-meta-value">client-app-release</span>
+							</div>
+							<div class="app-meta-item">
+								<span class="app-meta-label">Сервис</span>
+								<span class="app-meta-value">Такси ECO·OSH</span>
+							</div>
+						</div>
+						<div class="d-flex flex-wrap gap-3">
+							<a href="eco-osh-apk/client-app-release.apk" download class="btn-download">
+								<i class="bi bi-download"></i>
+								Скачать APK
+							</a>
+							<a href="eco-osh-driver.html" class="btn-download-outline">
+								<i class="bi bi-taxi-front"></i>
+								Приложение для водителей
+							</a>
+						</div>
+						<p style="font-size:0.75rem; color:rgba(255,255,255,0.25); margin-top:14px;">
+							Версия для Android · Установка из внешнего источника
+						</p>
+					</div>
+					<div class="col-12 col-lg-5 d-flex justify-content-center justify-content-lg-end">
+						<img src="assets/images/eco-osh-logo.png" alt="ECO·OSH" class="hero-app-logo">
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<hr class="page-divider">
+
+		<!-- Description -->
+		<div class="description-section">
+			<div class="container">
+				<div class="row g-5">
+					<div class="col-12 col-lg-6">
+						<p class="section-label">О приложении</p>
+						<h2 class="fw-medium mb-4" style="font-size:1.8rem;">Описание</h2>
+						<p class="desc-full">
+							<strong style="color:rgba(255,255,255,0.85);">ECO·OSH</strong> — сервис такси для пассажиров.
+							Быстрый заказ, прозрачные условия и поддержка на родном языке.
+						</p>
+						<p class="desc-full">
+							Укажите точку отправления и назначения, следите за приближением водителя и историей поездок.
+							Совместимо с экосистемой ECO·OSH и приложением для исполнителей заказов.
+						</p>
+						<p class="desc-full">
+							Продукт разработан MTT WAZIR — национальной IT-компанией Кыргызстана.
+							<a href="taxi_privacy.html" style="color:rgba(0,229,255,0.85);">Политика конфиденциальности</a>
+						</p>
+					</div>
+					<div class="col-12 col-lg-6">
+						<p class="section-label">Возможности</p>
+						<h2 class="fw-medium mb-4" style="font-size:1.8rem;">Функции</h2>
+						<div class="features-grid">
+							<div class="feature-item">
+								<div class="feature-icon"><i class="bi bi-geo-alt"></i></div>
+								<div class="feature-title">Заказ поездки</div>
+								<p class="feature-text">Маршрут и стоимость до подтверждения заказа</p>
+							</div>
+							<div class="feature-item">
+								<div class="feature-icon"><i class="bi bi-person-badge"></i></div>
+								<div class="feature-title">Профиль водителя</div>
+								<p class="feature-text">Информация об исполнителе и транспорте</p>
+							</div>
+							<div class="feature-item">
+								<div class="feature-icon"><i class="bi bi-clock-history"></i></div>
+								<div class="feature-title">История</div>
+								<p class="feature-text">Прошлые поездки и детали заказов</p>
+							</div>
+							<div class="feature-item">
+								<div class="feature-icon"><i class="bi bi-bell"></i></div>
+								<div class="feature-title">Статусы</div>
+								<p class="feature-text">Уведомления о назначении и прибытии</p>
+							</div>
+							<div class="feature-item">
+								<div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+								<div class="feature-title">Безопасность данных</div>
+								<p class="feature-text">Обработка данных по политике сервиса</p>
+							</div>
+							<div class="feature-item">
+								<div class="feature-icon"><i class="bi bi-phone"></i></div>
+								<div class="feature-title">Android</div>
+								<p class="feature-text">Установка через APK (неизвестные источники)</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<hr class="page-divider">
+
+		<!-- CTA Download -->
+		<div class="section-sm text-center cta-section">
+			<div class="container">
+				<span class="title-heading text-white-04">Загрузка</span>
+				<h1 class="display-3 fw-medium mb-4">Скачать <span class="text-gradient">бесплатно</span></h1>
+				<p style="color:rgba(255,255,255,0.5); max-width:460px; margin:0 auto 36px; font-size:1rem;">
+					APK-файл для установки на Android. Разрешите установку из неизвестных источников в настройках
+					телефона.
+				</p>
+				<a href="eco-osh-apk/client-app-release.apk" download class="btn-download"
+					style="font-size:1rem; padding:16px 36px;">
+					<i class="bi bi-download"></i>
+					Скачать APK (пассажиры)
+				</a>
+				<p style="font-size:0.75rem; color:rgba(255,255,255,0.2); margin-top:16px;">
+					Клиентское приложение ECO·OSH · Android · MTT WAZIR
+				</p>
+			</div>
+		</div>
+
+	</main>
+
+	<!-- Footer -->
+	<div class="py-4 py-lg-5 text-center">
+		<p>&copy; 2025 MTT WAZIR, All Rights Reserved.</p>
+	</div>
+
+	<!-- Scroll To Top -->
+	<div class="scrolltotop">
+		<a class="button-circle" href="#">
+			<i class="bi bi-arrow-up"></i>
+			<i class="bi bi-arrow-up"></i>
+		</a>
+	</div>
+
+	<!-- JavaScripts -->
+	<script src="assets/plugins/jquery.min.js"></script>
+	<script src="assets/plugins/plugins.js"></script>
+	<script src="assets/js/functions.js"></script>
+	<script>
+	(function () {
+		/* ═══════════════════════════════════════════════
+		   ANIMATED WAVY GRID BACKGROUND
+		   ═══════════════════════════════════════════════ */
+		const canvas = document.getElementById('grid-canvas');
+		const ctx = canvas.getContext('2d');
+		let W, H, cols, rows, time = 0;
+		const CELL = 52;
+		let mouseX = -9999, mouseY = -9999;
+
+		function resize() {
+			W = canvas.width = window.innerWidth;
+			H = canvas.height = window.innerHeight;
+			cols = Math.ceil(W / CELL) + 2;
+			rows = Math.ceil(H / CELL) + 2;
+		}
+		window.addEventListener('resize', resize);
+		resize();
+
+		document.addEventListener('mousemove', function (e) {
+			mouseX = e.clientX;
+			mouseY = e.clientY;
+		});
+
+		function warp(x, y, t) {
+			const dx = Math.sin(y * 0.008 + t * 0.6) * 14 + Math.sin(y * 0.015 + t * 0.3) * 8;
+			const dy = Math.cos(x * 0.008 + t * 0.5) * 14 + Math.cos(x * 0.012 + t * 0.35) * 8;
+			return { x: x + dx, y: y + dy };
+		}
+
+		function drawGrid(t) {
+			ctx.clearRect(0, 0, W, H);
+
+			const distThreshold = 200;
+
+			for (let r = 0; r <= rows; r++) {
+				ctx.beginPath();
+				for (let c = 0; c <= cols; c++) {
+					const ox = c * CELL - CELL;
+					const oy = r * CELL - CELL;
+					const p = warp(ox, oy, t);
+
+					const dist = Math.hypot(p.x - mouseX, p.y - mouseY);
+					const proximity = Math.max(0, 1 - dist / distThreshold);
+
+					if (c === 0) ctx.moveTo(p.x, p.y);
+					else ctx.lineTo(p.x, p.y);
+				}
+				ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+				ctx.lineWidth = 0.6;
+				ctx.stroke();
+			}
+
+			for (let c = 0; c <= cols; c++) {
+				ctx.beginPath();
+				for (let r = 0; r <= rows; r++) {
+					const ox = c * CELL - CELL;
+					const oy = r * CELL - CELL;
+					const p = warp(ox, oy, t);
+
+					if (r === 0) ctx.moveTo(p.x, p.y);
+					else ctx.lineTo(p.x, p.y);
+				}
+				ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+				ctx.lineWidth = 0.6;
+				ctx.stroke();
+			}
+
+			/* Neon glow near cursor on the grid intersections */
+			for (let r = 0; r <= rows; r++) {
+				for (let c = 0; c <= cols; c++) {
+					const ox = c * CELL - CELL;
+					const oy = r * CELL - CELL;
+					const p = warp(ox, oy, t);
+					const dist = Math.hypot(p.x - mouseX, p.y - mouseY);
+
+					if (dist < distThreshold) {
+						const alpha = (1 - dist / distThreshold) * 0.6;
+						const hue = (t * 30 + c * 12 + r * 8) % 360;
+						ctx.beginPath();
+						ctx.arc(p.x, p.y, 1.5 + alpha * 2.5, 0, Math.PI * 2);
+						ctx.fillStyle = `hsla(${hue}, 100%, 65%, ${alpha})`;
+						ctx.fill();
+					}
+				}
+			}
+		}
+
+		/* ═══════════════════════════════════════════════
+		   FLOATING NEON PARTICLES
+		   ═══════════════════════════════════════════════ */
+		const particles = [];
+		const PARTICLE_COUNT = 35;
+		const neonColors = [
+			'0, 229, 255',   // cyan
+			'139, 92, 246',  // purple
+			'255, 0, 170',   // magenta
+			'59, 130, 246',  // blue
+		];
+
+		for (let i = 0; i < PARTICLE_COUNT; i++) {
+			particles.push({
+				x: Math.random() * window.innerWidth,
+				y: Math.random() * window.innerHeight,
+				r: Math.random() * 1.8 + 0.5,
+				vx: (Math.random() - 0.5) * 0.3,
+				vy: (Math.random() - 0.5) * 0.3,
+				color: neonColors[Math.floor(Math.random() * neonColors.length)],
+				pulse: Math.random() * Math.PI * 2,
+			});
+		}
+
+		function drawParticles(t) {
+			particles.forEach(p => {
+				p.x += p.vx;
+				p.y += p.vy;
+				p.pulse += 0.02;
+
+				if (p.x < 0) p.x = W;
+				if (p.x > W) p.x = 0;
+				if (p.y < 0) p.y = H;
+				if (p.y > H) p.y = 0;
+
+				const alpha = 0.25 + Math.sin(p.pulse) * 0.15;
+				const glowR = p.r * (3 + Math.sin(p.pulse) * 1.5);
+
+				const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR * 4);
+				grad.addColorStop(0, `rgba(${p.color}, ${alpha})`);
+				grad.addColorStop(1, `rgba(${p.color}, 0)`);
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, glowR * 4, 0, Math.PI * 2);
+				ctx.fillStyle = grad;
+				ctx.fill();
+
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+				ctx.fillStyle = `rgba(${p.color}, ${alpha + 0.25})`;
+				ctx.fill();
+			});
+
+			/* Subtle connecting lines between nearby particles */
+			for (let i = 0; i < particles.length; i++) {
+				for (let j = i + 1; j < particles.length; j++) {
+					const dx = particles[i].x - particles[j].x;
+					const dy = particles[i].y - particles[j].y;
+					const dist = Math.sqrt(dx * dx + dy * dy);
+					if (dist < 150) {
+						ctx.beginPath();
+						ctx.moveTo(particles[i].x, particles[i].y);
+						ctx.lineTo(particles[j].x, particles[j].y);
+						ctx.strokeStyle = `rgba(${particles[i].color}, ${0.06 * (1 - dist / 150)})`;
+						ctx.lineWidth = 0.5;
+						ctx.stroke();
+					}
+				}
+			}
+		}
+
+		function animate() {
+			time += 0.008;
+			drawGrid(time);
+			drawParticles(time);
+			requestAnimationFrame(animate);
+		}
+		animate();
+
+		/* ═══════════════════════════════════════════════
+		   CUSTOM NEON CURSOR + TRAIL
+		   ═══════════════════════════════════════════════ */
+		const cursorGlow = document.getElementById('cursor-glow');
+		const cursorDot = document.getElementById('cursor-dot');
+		let cx = -100, cy = -100, tx = -100, ty = -100;
+
+		const trail = [];
+		const TRAIL_LENGTH = 14;
+		for (let i = 0; i < TRAIL_LENGTH; i++) {
+			const el = document.createElement('div');
+			el.className = 'cursor-trail';
+			document.body.appendChild(el);
+			trail.push({ el, x: -100, y: -100 });
+		}
+
+		document.addEventListener('mousemove', function (e) {
+			tx = e.clientX;
+			ty = e.clientY;
+		});
+
+		const hoverTargets = 'a, button, .btn-download, .btn-download-outline, .screenshot-item, .feature-item, .button-circle, .scrolltotop a, .back-link';
+
+		document.addEventListener('mouseover', function (e) {
+			if (e.target.closest(hoverTargets)) cursorGlow.classList.add('cursor-hover');
+		});
+		document.addEventListener('mouseout', function (e) {
+			if (e.target.closest(hoverTargets)) cursorGlow.classList.remove('cursor-hover');
+		});
+
+		function updateCursor() {
+			cx += (tx - cx) * 0.15;
+			cy += (ty - cy) * 0.15;
+
+			cursorGlow.style.left = cx + 'px';
+			cursorGlow.style.top = cy + 'px';
+			cursorDot.style.left = tx + 'px';
+			cursorDot.style.top = ty + 'px';
+
+			let prevX = tx, prevY = ty;
+			const isHover = cursorGlow.classList.contains('cursor-hover');
+
+			for (let i = 0; i < trail.length; i++) {
+				const t = trail[i];
+				t.x += (prevX - t.x) * (0.35 - i * 0.018);
+				t.y += (prevY - t.y) * (0.35 - i * 0.018);
+				prevX = t.x;
+				prevY = t.y;
+
+				const progress = i / trail.length;
+				const size = 4 - progress * 3;
+				const alpha = (1 - progress) * 0.35;
+				const hue = isHover ? 320 : 185;
+
+				t.el.style.left = t.x + 'px';
+				t.el.style.top = t.y + 'px';
+				t.el.style.width = size + 'px';
+				t.el.style.height = size + 'px';
+				t.el.style.transform = 'translate(-50%,-50%)';
+				t.el.style.background = `hsla(${hue}, 100%, 65%, ${alpha})`;
+				t.el.style.boxShadow = `0 0 ${6 + (1 - progress) * 6}px hsla(${hue}, 100%, 65%, ${alpha * 0.7})`;
+			}
+
+			requestAnimationFrame(updateCursor);
+		}
+		updateCursor();
+
+		/* Hide custom cursor on mobile */
+		if ('ontouchstart' in window) {
+			cursorGlow.style.display = 'none';
+			cursorDot.style.display = 'none';
+			trail.forEach(t => t.el.style.display = 'none');
+		}
+	})();
+	</script>
+</body>
+
+</html>

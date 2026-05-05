@@ -40,8 +40,12 @@ class AuthService {
           final String normalizedPhone = PhoneUtils.normalizePhoneNumber(phone);
           await UserDataService.instance.savePhoneNumber(normalizedPhone);
           
-          // Отправляем FCM токен на сервер
-          await FirebaseMessagingService().refreshToken();
+          // Отправлям FCM токен на сервер
+          try {
+            await FirebaseMessagingService().refreshToken();
+          } catch (e) {
+            print('⚠️ Пропуск обновления FCM токена при входе: $e');
+          }
           
           // Если есть данные о таксопарке, сохраняем их
           if (driverData['taxiparkName'] != null) {

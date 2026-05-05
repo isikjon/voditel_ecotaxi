@@ -104,7 +104,7 @@ class _ParkDetailsScreenState extends State<ParkDetailsScreen>
         onPressed: () => Navigator.of(context).pop(),
       ),
       title: Text(
-        '${widget.park['name']} ${widget.park['city']}',
+        '${widget.park['name'] ?? ''} ${widget.park['city'] ?? ''}',
         style: const TextStyle(
           fontFamily: 'Montserrat',
           fontWeight: FontWeight.w600,
@@ -197,7 +197,8 @@ class _ParkDetailsScreenState extends State<ParkDetailsScreen>
     );
   }
 
-  Widget _buildContactItem(String label, String value, VoidCallback? onTap) {
+  Widget _buildContactItem(String label, dynamic value, VoidCallback? onTap) {
+    final String displayValue = (value == null || value.toString().isEmpty) ? 'Не указано' : value.toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -216,14 +217,14 @@ class _ParkDetailsScreenState extends State<ParkDetailsScreen>
         GestureDetector(
           onTap: onTap,
           child: Text(
-            value,
+            displayValue,
             style: TextStyle(
               fontFamily: 'Montserrat',
               fontWeight: FontWeight.w500,
               fontSize: 16,
               height: 22 / 16,
               letterSpacing: -0.41,
-              color: onTap != null ? AppColors.primary : AppColors.textPrimary,
+              color: (onTap != null && value != null) ? AppColors.primary : AppColors.textPrimary,
             ),
           ),
         ),

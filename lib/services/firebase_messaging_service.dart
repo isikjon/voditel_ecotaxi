@@ -14,11 +14,25 @@ class FirebaseMessagingService {
   factory FirebaseMessagingService() => _instance;
   FirebaseMessagingService._internal();
 
-  final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  // Убираем прямое присваивание, будем получать через геттер с проверкой
+  FirebaseMessaging? get _firebaseMessaging {
+    try {
+      return FirebaseMessaging.instance;
+    } catch (e) {
+      print('⚠️ Firebase не инициализирован: $e');
+      return null;
+    }
+  }
+  
   String? _fcmToken;
 
   Future<void> initialize() async {
     try {
+      final messaging = _firebaseMessaging;
+      if (messaging == null) {
+        print('⚠️ Пропуск инициализации Firebase Messaging: Firebase недоступен');
+        return;
+      }
       await _requestPermissions();
       await _getFcmToken();
       _setupMessageHandlers();
@@ -29,7 +43,10 @@ class FirebaseMessagingService {
   }
 
   Future<void> _requestPermissions() async {
-    final settings = await _firebaseMessaging.requestPermission(
+    final messaging = _firebaseMessaging;
+    if (messaging == null) return;
+    
+    final settings = await messaging.requestPermission(
       alert: true,
       announcement: false,
       badge: true,
@@ -50,7 +67,10 @@ class FirebaseMessagingService {
 
   Future<void> _getFcmToken() async {
     try {
-      _fcmToken = await _firebaseMessaging.getToken();
+      final messaging = _firebaseMessaging;
+      if (messaging == null) return;
+      
+      _fcmToken = await messaging.getToken();
       if (_fcmToken != null) {
         print('📱 FCM Token: ${_fcmToken!.substring(0, 20)}...');
         await _saveTokenLocally();
@@ -126,9 +146,13 @@ class FirebaseMessagingService {
   }
 
   void _setupMessageHandlers() {
-    FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleBackgroundMessage);
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    try {
+      FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+      FirebaseMessaging.onMessageOpenedApp.listen(_handleBackgroundMessage);
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    } catch (e) {
+      print('⚠️ Ошибка настройки обработчиков FCM: $e');
+    }
   }
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {

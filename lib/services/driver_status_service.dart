@@ -25,7 +25,7 @@ class DriverStatusService {
           'driver_id': driverData['id'],
           'status': status,
         }),
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);

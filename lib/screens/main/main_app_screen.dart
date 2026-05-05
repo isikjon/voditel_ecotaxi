@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import '../../styles/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../services/api_service.dart';
@@ -6,6 +8,7 @@ import '../../services/balance_service.dart';
 import '../../services/driver_service.dart';
 import '../../models/balance_models.dart';
 import '../../widgets/safe_bottom_sheet.dart';
+import '../../utils/safe_data.dart';
 import '../auth/phone_auth_screen.dart';
 import '../balance/balance_screen.dart';
 import '../profile/personal_data_screen.dart';
@@ -135,27 +138,37 @@ class _HomeScreenState extends State<HomeScreen> {
             setState(() {
               // Обновляем данные с сервера
               _driverData = {
-                'id': driverProfile['id'],
-                'phoneNumber': driverProfile['phone_number'],
-                'fullName':
-                    '${driverProfile['first_name']} ${driverProfile['last_name']}',
-                'carModel': driverProfile['car_model'],
-                'carNumber': driverProfile['car_number'],
-                'carColor': driverProfile['car_color'],
-                'carYear': driverProfile['car_year'],
-                'carVin': driverProfile['car_vin'],
-                'carBodyNumber': driverProfile['car_body_number'],
-                'carSts': driverProfile['car_sts'],
-                'callSign': driverProfile['call_sign'],
-                'balance': driverProfile['balance'],
-                'status': driverProfile['is_active'] ? 'active' : 'inactive',
+                'id': SafeData.getInt(driverProfile, 'id'),
+                'phoneNumber': SafeData.getString(driverProfile, 'phone_number'),
+                'fullName': '${SafeData.getString(driverProfile, 'first_name')} ${SafeData.getString(driverProfile, 'last_name')}',
+                'carModel': SafeData.getString(driverProfile, 'car_model'),
+                'carNumber': SafeData.getString(driverProfile, 'car_number'),
+                'carColor': SafeData.getString(driverProfile, 'car_color'),
+                'carYear': SafeData.getString(driverProfile, 'car_year'),
+                'carVin': SafeData.getString(driverProfile, 'car_vin'),
+                'carBodyNumber': SafeData.getString(driverProfile, 'car_body_number'),
+                'carSts': SafeData.getString(driverProfile, 'car_sts'),
+                'callSign': SafeData.getString(driverProfile, 'call_sign'),
+                'balance': SafeData.getDouble(driverProfile, 'balance'),
+                'status': SafeData.getBool(driverProfile, 'is_active', defaultValue: true) ? 'active' : 'inactive',
                 'blocked': false,
                 'blockMessage': null,
-                'taxiparkId': driverProfile['taxipark']?['id'],
-                'taxiparkName': driverProfile['taxipark']?['name'],
+                'taxiparkId': SafeData.getMap(driverProfile, 'taxipark')['id'],
+                'taxiparkName': SafeData.getMap(driverProfile, 'taxipark')['name'],
               };
               _taxiparkData = taxiparkData;
-              _currentTariff = driverProfile['tariff'] ?? 'Эконом';
+              _currentTariff = SafeData.getString(driverProfile, 'tariff', defaultValue: 'Эконом');
+              
+              // Сохраняем актуальные данные в SharedPreferences
+              SharedPreferences.getInstance().then((prefs) {
+                prefs.setString('driver_data', jsonEncode(_driverData));
+                print('✅ Данные водителя обновлены в SharedPreferences');
+                
+                // Если WebSocket еще не подключен, пробуем подключить сейчас
+                if (!_webSocketService.isConnected) {
+                  _webSocketService.connect();
+                }
+              });
             });
           }
         } catch (e) {

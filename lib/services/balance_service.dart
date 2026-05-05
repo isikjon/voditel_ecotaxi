@@ -30,7 +30,7 @@ class BalanceService {
       final response = await http.get(
         Uri.parse('${ApiConfig.baseUrl}/api/drivers/balance?phoneNumber=$encodedPhone'),
         headers: ApiConfig.defaultHeaders,
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('💰 Balance response status: ${response.statusCode}');
       print('💰 Balance response body: ${response.body}');
@@ -91,7 +91,7 @@ class BalanceService {
       final response = await http.get(
         uri,
         headers: ApiConfig.defaultHeaders,
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('📊 Transactions response status: ${response.statusCode}');
       print('📊 Transactions response body: ${response.body}');
@@ -136,7 +136,7 @@ class BalanceService {
       final response = await http.get(
         Uri.parse('${ApiConfig.baseUrl}/api/drivers/stats?phoneNumber=$encodedPhone'),
         headers: ApiConfig.defaultHeaders,
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('📈 Stats response status: ${response.statusCode}');
       print('📈 Stats response body: ${response.body}');
@@ -183,7 +183,7 @@ class BalanceService {
           'phoneNumber': phoneNumber,
           'amount': amount,
         }),
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('💳 Topup response status: ${response.statusCode}');
       print('💳 Topup response body: ${response.body}');

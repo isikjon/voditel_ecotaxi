@@ -6,6 +6,7 @@ import '../../styles/app_spacing.dart';
 import '../../services/user_data_service.dart';
 import '../../services/api_service.dart';
 import '../../services/firebase_messaging_service.dart';
+import '../../utils/safe_data.dart';
 import '../main/main_app_screen.dart';
 
 class DataConfirmationScreen extends StatefulWidget {
@@ -221,16 +222,16 @@ class _DataConfirmationScreenState extends State<DataConfirmationScreen>
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        _buildDataField('Город', userData['city']),
-        _buildDataField('ФИО', userData['fullName']),
-        _buildDataField('Страна выдачи в/с', userData['country']),
-        _buildDataField('Серия и номер в/с', userData['licenseNumber']),
-        _buildDataField('Дата выдачи в/с', userData['issueDate']),
+        _buildDataField('Город', SafeData.getString(userData, 'city')),
+        _buildDataField('ФИО', SafeData.getString(userData, 'fullName')),
+        _buildDataField('Страна выдачи в/с', SafeData.getString(userData, 'country')),
+        _buildDataField('Серия и номер в/с', SafeData.getString(userData, 'licenseNumber')),
+        _buildDataField('Дата выдачи в/с', SafeData.getString(userData, 'issueDate')),
         _buildDataField(
           'Дата окончания срока действия в/с',
-          userData['expiryDate'],
+          SafeData.getString(userData, 'expiryDate'),
         ),
-        _buildDataField('Код приглашения', userData['invitationCode']),
+        _buildDataField('Код приглашения', SafeData.getString(userData, 'invitationCode')),
       ],
     );
   }
@@ -251,11 +252,11 @@ class _DataConfirmationScreenState extends State<DataConfirmationScreen>
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        _buildDataField('Марка', userData['carBrand']),
-        _buildDataField('Модель', userData['carModel']),
-        _buildDataField('Цвет', userData['carColor']),
-        _buildDataField('Год', userData['carYear']),
-        _buildDataField('Госномер', userData['licensePlate']),
+        _buildDataField('Марка', SafeData.getString(userData, 'carBrand')),
+        _buildDataField('Модель', SafeData.getString(userData, 'carModel')),
+        _buildDataField('Цвет', SafeData.getString(userData, 'carColor')),
+        _buildDataField('Год', SafeData.getString(userData, 'carYear')),
+        _buildDataField('Госномер', SafeData.getString(userData, 'licensePlate')),
       ],
     );
   }
@@ -296,7 +297,7 @@ class _DataConfirmationScreenState extends State<DataConfirmationScreen>
           children: [
             Expanded(
               child: Text(
-                widget.selectedPark['name'],
+                widget.selectedPark['name'] ?? 'Не выбрано',
                 style: const TextStyle(
                   fontFamily: 'Montserrat',
                   fontWeight: FontWeight.w500,
@@ -318,7 +319,8 @@ class _DataConfirmationScreenState extends State<DataConfirmationScreen>
     );
   }
 
-  Widget _buildDataField(String label, String value) {
+  Widget _buildDataField(String label, dynamic value) {
+    final String displayValue = (value == null || value.toString().isEmpty) ? 'Не указано' : value.toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -338,7 +340,7 @@ class _DataConfirmationScreenState extends State<DataConfirmationScreen>
           children: [
             Expanded(
               child: Text(
-                value,
+                displayValue,
                 style: const TextStyle(
                   fontFamily: 'Montserrat',
                   fontWeight: FontWeight.w500,
@@ -476,7 +478,8 @@ class _DataConfirmationScreenState extends State<DataConfirmationScreen>
       if (mounted) Navigator.of(context).pop();
 
       if (response['success']) {
-        final driverId = response['driver_id'];
+        final responseData = response['data'];
+        final driverId = responseData['driver_id'];
         final phoneNumber = allData['user']['phoneNumber'];
         
         final driverData = {
@@ -502,7 +505,11 @@ class _DataConfirmationScreenState extends State<DataConfirmationScreen>
         await prefs.setBool('is_logged_in', true);
         await prefs.setString('driver_data', jsonEncode(driverData));
         
-        await FirebaseMessagingService().refreshToken();
+        try {
+          await FirebaseMessagingService().refreshToken();
+        } catch (e) {
+          print('⚠️ Пропуск обновления FCM токена: $e');
+        }
         
         print('✅ Регистрация успешна, данные сохранены');
         

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/api_config.dart';
 import 'order_service.dart';
 
 class WebSocketService {
@@ -29,16 +30,19 @@ class WebSocketService {
         print('❌ [WebSocket] Данные водителя не найдены');
         return;
       }
-
-      final driver = json.decode(driverData);
+      
+      final Map<String, dynamic> driver = json.decode(driverData);
       final driverId = driver['id'];
-      
-      print('🔍 [WebSocket] Подключаемся к WebSocket для водителя: $driverId');
 
-      final wsUrl = 'ws://new.superadmin.taxi.wazir.kg/ws/orders/driver/$driverId';
-      print('🔍 [WebSocket] URL: $wsUrl');
+      if (driverId == null) {
+        print('⚠️ [WebSocket] ID водителя равен null, подключение отложено');
+        return;
+      }
       
-      _webSocket = await WebSocket.connect(wsUrl);
+      final wsUrl = '${ApiConfig.wsUrl}/$driverId';
+      print('🔍 [WebSocket] Подключаемся к WebSocket: $wsUrl');
+      
+      _webSocket = await WebSocket.connect(wsUrl).timeout(const Duration(seconds: 10));
       _isConnected = true;
       _reconnectAttempts = 0;
       

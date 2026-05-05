@@ -18,7 +18,7 @@ class DriverService {
         headers: {
           'Content-Type': 'application/json',
         },
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('🚗 Driver profile response status: ${response.statusCode}');
       print('🚗 Driver profile response body: ${response.body}');
@@ -44,7 +44,7 @@ class DriverService {
         headers: {
           'Content-Type': 'application/json',
         },
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('🚗 Car info response status: ${response.statusCode}');
       print('🚗 Car info response body: ${response.body}');
@@ -70,7 +70,7 @@ class DriverService {
         headers: {
           'Content-Type': 'application/json',
         },
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('🏢 Taxipark response status: ${response.statusCode}');
       print('🏢 Taxipark response body: ${response.body}');
@@ -96,7 +96,7 @@ class DriverService {
         headers: {
           'Content-Type': 'application/json',
         },
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('📊 Weekly results response status: ${response.statusCode}');
       print('📊 Weekly results response body: ${response.body}');
@@ -128,7 +128,7 @@ class DriverService {
         headers: {
           'Content-Type': 'application/json',
         },
-      );
+      ).timeout(ApiConfig.connectionTimeout);
 
       print('✅ deleteAccount response status: ${response.statusCode}');
 
